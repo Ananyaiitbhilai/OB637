@@ -1,0 +1,103 @@
+--- source/assistant_abm.py
++++ assistant_experiments.py
+@@ -79,6 +79,8 @@
+     pa_forget: float = 0.0
+     pa_handover: str = "portable"
+     pa_start: int = 0
++    carryover: float = 1.0       # share of an AI-induced adjustment used with colleagues
++    novice_alignment: float = 1.0  # position between field midpoint and local stated culture
+     # teams
+     team_size: int = 0
+     mix: float = 1.0
+@@ -152,6 +154,13 @@
+     def slope(x):
+         return float(np.dot(x - x.mean(), Sc) / np.dot(Sc, Sc))
+ 
++    if not (0 <= par.carryover <= 1 and 0 <= par.novice_alignment <= 1):
++        raise ValueError("carryover and novice_alignment must both lie in [0, 1]")
++    out["pair_gap"], out["exit_share"] = [], []
++    firm_pairs = np.triu_indices(K, 1)
++    novice_baseline = S if par.novice_alignment == 1 else 0.5 + par.novice_alignment * (S - 0.5)
++    # A separate AI-facing habit is needed only after adoption in the partial-transfer arms.
++    assisted = None
+     for t in range(par.T):
+         if par.switch_to and t == par.switch_at:
+             par = replace(par, **par.switch_to, switch_to=None)
+@@ -161,6 +170,8 @@
+         pa_on = has_pa and t >= par.pa_start
+         lo = 0 if (cw_on or n_ai == 0) else n_ai
+ 
++        if pa_on and par.carryover < 1 and assisted is None:
++            assisted = e.copy()
+         # 1. practice
+         idx = rng.integers(lo, n, size=(K, n, par.m))
+         if teams:
+@@ -169,11 +180,25 @@
+             idx_team = cand[cw_on][np.arange(n)[None, :, None], pick]
+             idx = np.where(rng.random((K, n, par.m)) < par.mix, idx, idx_team)
+         vals = e[rows[:, :, None], idx]
++        human_demonstrations = vals
+         if pa_on:
+             use_pa = rng.random((K, n, par.m)) < par.pa_rely
+             vals = np.where(use_pa, b[:, :, None], vals)
+         peers = vals.mean(axis=2)
+-        step = par.alpha * (peers - e) + rng.normal(0, par.sigma, size=(K, n))
++        noise = rng.normal(0, par.sigma, size=(K, n))
++        if assisted is None:
++            step = par.alpha * (peers - e) + noise
++        else:
++            # The owner can follow the assistant fully on assisted tasks. In peer work only
++            # the specified fraction of the AI-slot adjustment persists. Peer slots and
++            # the owner's innovation are shared. Exit and fit are based on the peer habit e.
++            assisted_step = par.alpha * (peers - assisted) + noise
++            peer_ai_target = e + par.carryover * (b - e)
++            peer_targets = np.where(use_pa, peer_ai_target[:, :, None], human_demonstrations)
++            step = par.alpha * (peer_targets.mean(axis=2) - e) + noise
++            if par.settle_half:
++                assisted_step = assisted_step * 0.5 ** (age / par.settle_half)
++
+         if par.settle_half:
+             step = step * 0.5 ** (age / par.settle_half)
+         if cw_adapts and cw_on:
+@@ -181,7 +206,10 @@
+             ai_next = (ai_now + par.cw_learn * (e[:, n_ai:].mean(axis=1) - ai_now)
+                        + par.cw_forget * (par.a0 - ai_now))
+         if pa_adapts and pa_on:
+-            b = b + par.pa_learn * (e - b) + par.pa_forget * (pa_base - b)
++            owner = e if assisted is None else assisted
++            b = b + par.pa_learn * (owner - b) + par.pa_forget * (pa_base - b)
++        if assisted is not None:
++            assisted = np.clip(assisted + human * assisted_step, 0.0, 1.0)
+         e = e + human * step
+         if cw_adapts and cw_on:
+             e[:, :n_ai] = ai_next[:, None]
+@@ -200,13 +228,18 @@
+             snap, age_snap = e.copy(), age.copy()
+             b_snap, base_snap = b.copy(), pa_base.copy()
+             experienced = rng.random(kk.size) < par.p
+-            new_e, new_age = S[kk].copy(), np.zeros(kk.size)
++            new_e, new_age = novice_baseline[kk].copy(), np.zeros(kk.size)
+             if experienced.any():
+                 k_exp = kk[experienced]
+                 other = (k_exp + rng.integers(1, K, size=k_exp.size)) % K
+                 who = rng.integers(n_ai, n, size=k_exp.size)
+                 new_e[experienced] = snap[other, who]
+                 new_age[experienced] = age_snap[other, who]
++            if assisted is not None:
++                new_assisted = novice_baseline[kk].copy()
++                if experienced.any():
++                    new_assisted[experienced] = assisted[other, who]
++                assisted[kk, ii] = new_assisted
+             e[kk, ii] = new_e
+             age[kk, ii] = new_age
+             if pa_on and par.pa_handover != "inherited":
+@@ -221,6 +254,9 @@
+ 
+         if t % par.every == 0:
+             people = e[:, n_ai:]
++            firm_means = people.mean(axis=1)
++            out["pair_gap"].append(float(np.abs(firm_means[firm_pairs[0]] - firm_means[firm_pairs[1]]).mean()))
++            out["exit_share"].append(float(leave[:, n_ai:].mean()))
+             out["t"].append(t)
+             out["link"].append(slope(people.mean(axis=1)))
+             out["within_sd"].append(float(people.std(axis=1).mean()))

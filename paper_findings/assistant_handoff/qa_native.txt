@@ -1,0 +1,10 @@
+PASS no AI: all original outputs identical at all 1,000 observations, seed 0
+PASS shared, never learns: all original outputs identical at all 1,000 observations, seed 0
+PASS shared, learns: all original outputs identical at all 1,000 observations, seed 0
+PASS personal, never learns: all original outputs identical at all 1,000 observations, seed 0
+PASS personal, learns, moves with person: all original outputs identical at all 1,000 observations, seed 0
+PASS personal, learns, handed on: all original outputs identical at all 1,000 observations, seed 0
+PASS all six trajectories reproduce the author's archive at its saved precision.
+PASS 0/0.5/1 spillover against one-step hand calculation
+PASS no-AI and assistant entry at alignment 0/0.5/1 and pair gap against the explicit mean over firm pairs
+PASS identical pre-AI paths; zero-spillover human outcomes agree despite different AI memories; fixed and zero-contact controls pass

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Iron Cage Gets an Assistant: the model</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f5f1; --surface: #fcfcfb; --text: #0b0b0b; --text-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --neutral: #898781;
+  --accent: #2a78d6; --on-accent: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #121211; --surface: #1a1a19; --text: #f0efec; --text-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --neutral: #898781;
+    --accent: #3987e5; --on-accent: #0b0b0b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 19px; margin: 40px 0 6px; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+p { margin: 0 0 10px; max-width: 72ch; }
+.lede { color: var(--text-2); }
+a { color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.play { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 14px; }
+@media (max-width: 860px) { .play { grid-template-columns: minmax(0, 1fr); } }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover { background: var(--wash); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button:disabled { opacity: 0.55; cursor: default; }
+fieldset { border: 0; border-top: 1px solid var(--border); margin: 0; padding: 12px 0 4px; }
+fieldset:first-of-type { border-top: 0; padding-top: 0; }
+legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.ctl { margin: 0 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; color: var(--text-2); font-size: 13px; }
+.ctl output { color: var(--text); font-variant-numeric: tabular-nums; }
+.ctl input[type=range], .ctl select, .ctl input[type=number] { width: 100%; margin-top: 2px; font: inherit; }
+.ctl select, .ctl input[type=number] { background: var(--surface); color: var(--text); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 4px 6px; }
+.ctl.check label { justify-content: flex-start; align-items: center; color: var(--text); }
+.hint { color: var(--muted); font-size: 12px; margin: -4px 0 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.tile .k { color: var(--text-2); font-size: 12px; }
+.tile .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile .n { color: var(--muted); font-size: 11px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; outline: none; }
+.chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; font-size: 13px; color: var(--text-2); }
+.legend .key { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.legend button { border: 0; padding: 0 4px; margin-left: 4px; color: var(--muted); background: none; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); min-width: 150px;
+  display: none; z-index: 2; }
+.tip .h { color: var(--text-2); margin-bottom: 4px; }
+.tip .r { display: flex; align-items: center; gap: 6px; }
+.tip .r b { font-variant-numeric: tabular-nums; min-width: 36px; }
+.tip .r span.key { width: 12px; border-top: 2px solid; }
+.tip .r span.nm { color: var(--text-2); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-2); font-weight: 600; }
+td.num, th.num { text-align: right; }
+td.flag { color: var(--s2); font-weight: 600; }
+.status { color: var(--muted); font-size: 13px; min-height: 20px; margin: 8px 0 0; }
+.note { color: var(--text-2); font-size: 13px; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+code { background: var(--wash); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+input[type=search] { font: inherit; width: 100%; max-width: 360px; padding: 6px 8px; border: 1px solid var(--axis);
+  border-radius: 6px; background: var(--surface); color: var(--text); margin: 8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Iron Cage Gets an Assistant</h1>
+  <p class="lede">AI and enacted isomorphism. An agent-based model of 20 firms that adopt the same AI.
+  Each firm has a stated culture that never moves, and each person has one enacted habit.
+  The question is whether firms that say different things still work differently.</p>
+  <p class="note"><b>D</b> is how much of a difference on paper shows up in practice
+  (1 = firms differ in what they do as much as in what they say, 0 = no link).
+  <b>G</b> is how far apart firms are in what their people do. Both count people only.</p>
+
+  <h2>Run the model</h2>
+  <p class="note">Pick a starting point, change anything, and press Run. Each run stays on the chart
+  so you can compare. The AI arrives at round 2,000.</p>
+  <div class="presets" id="presets"></div>
+
+  <div class="play">
+    <form class="card" id="controls" onsubmit="return false"></form>
+    <div>
+      <div class="tiles" id="tiles"></div>
+      <div class="card">
+        <h3 id="chartTitle">D over time</h3>
+        <div class="legend" id="runLegend"></div>
+        <div class="chart" id="mainChart"></div>
+        <p class="status" id="status" role="status"></p>
+      </div>
+      <div class="two" style="margin-top:16px">
+        <div class="card">
+          <h3>Each firm at the end of the latest run</h3>
+          <p class="note">On the dashed line a firm works exactly as it says.</p>
+          <div class="chart" id="firmChart"></div>
+        </div>
+        <div class="card">
+          <h3>Runs on the chart</h3>
+          <div class="scroll"><table id="runTable"></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Results in the paper</h2>
+  <p class="note">These come from the Python code (<code>python3 reproduce.py</code>), averaged over 10 runs per condition.</p>
+  <div id="paper"></div>
+
+  <h2>About</h2>
+  <p class="note">The page runs the model in your browser (<code>docs/model.js</code>, a port of
+  <code>assistant_abm.py</code>). It uses its own random numbers, so one run here differs a little from one
+  Python run. Averages agree to about 0.01. Fixed teams and partial carry-over are only in the Python code.</p>
+</main>
+
+<script src="model.js"></script>
+<script src="data.js"></script>
+<script>
+"use strict";
+var ARRIVE = 2000;
+var COLORS = ["--s1", "--s2", "--s3", "--s4"];
+var $ = function (id) { return document.getElementById(id); };
+function el(tag, attrs, text) {
+  var e = document.createElement(tag);
+  for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function svgEl(tag, attrs) {
+  var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function f2(x) { return (x === null || x === undefined || isNaN(x)) ? "n/a" : x.toFixed(2); }
+function pct(x) { return (x === null || x === undefined || isNaN(x)) ? "n/a" : (100 * x).toFixed(x < 0.1 ? 1 : 0) + "%"; }
+
+/* ---------------------------------------------------------------- controls */
+var CONTROLS = [
+  { group: "The AI" },
+  { id: "kind", type: "select", label: "Kind of AI",
+    options: [["none", "No AI"], ["coworker", "AI coworker (holds a seat)"], ["assistant", "AI assistant (one per person)"]] },
+  { id: "learn", type: "range", label: "Learning speed", min: 0, max: 0.3, step: 0.001, show: "ai",
+    fmt: function (v) { return v === 0 ? "never learns" : v.toFixed(3); } },
+  { id: "handover", type: "select", label: "When the owner leaves, the AI assistant", show: "assistant",
+    options: [["inherited", "is handed on to the newcomer"], ["portable", "moves with the person"], ["fresh", "is replaced by a new one"]] },
+  { id: "q", type: "range", label: "Exposure to AI", min: 0.05, max: 0.5, step: 0.05, show: "ai",
+    fmt: function (v) { return Math.round(v * 100) + "%"; } },
+  { id: "forget", type: "range", label: "Forgetting speed", min: 0, max: 0.1, step: 0.001, show: "ai",
+    fmt: function (v) { return v === 0 ? "never forgets" : v.toFixed(3); } },
+  { id: "a0", type: "range", label: "Default the AI arrives with", min: 0, max: 1, step: 0.05, show: "ai",
+    fmt: function (v) { return v.toFixed(2); } },
+  { id: "stated", type: "check", label: "AI assistant is given the firm's stated culture", show: "assistant" },
+  { id: "copied", type: "check", label: "People can copy the AI coworker", show: "coworker" },
+  { id: "judged", type: "check", label: "AI coworker counts when fit is judged", show: "coworker" },
+  { group: "The workforce" },
+  { id: "p", type: "range", label: "Hires who are experienced", min: 0, max: 1, step: 0.05,
+    fmt: function (v) { return Math.round(v * 100) + "%"; } },
+  { id: "tau", type: "range", label: "Turnover per round", min: 0.005, max: 0.1, step: 0.005,
+    fmt: function (v) { return (v * 100).toFixed(1) + "%"; } },
+  { id: "lam", type: "range", label: "Misfit exit", min: 0, max: 30, step: 1,
+    fmt: function (v) { return v === 0 ? "random exit" : String(v); } },
+  { id: "alpha", type: "range", label: "Practice speed", min: 0.01, max: 0.3, step: 0.01,
+    fmt: function (v) { return v.toFixed(2); } },
+  { id: "settle", type: "range", label: "Habits settle early", min: 0, max: 20, step: 1,
+    fmt: function (v) { return v === 0 ? "never" : "halve every " + v + " rounds"; } },
+  { id: "align", type: "range", label: "Novices start at", min: 0, max: 1, step: 0.25,
+    fmt: function (v) { return v === 1 ? "the stated culture" : (v === 0 ? "0.5 in every firm" : Math.round(v * 100) + "% of the way"); } },
+  { group: "A change of rule" },
+  { id: "change", type: "select", label: "Part-way through the run",
+    options: [["none", "nothing changes"], ["learn", "the AI starts to learn (0.03)"], ["handon", "AI assistants are handed on"],
+              ["remove", "AI assistants are removed"], ["nofit", "AI coworker stops counting in fit"],
+              ["off", "AI coworker is switched off"]] },
+  { id: "changeAt", type: "range", label: "At round", min: 2500, max: 8000, step: 500,
+    fmt: function (v) { return v.toLocaleString(); } },
+  { group: "The run" },
+  { id: "T", type: "range", label: "Rounds", min: 3000, max: 10000, step: 500, fmt: function (v) { return v.toLocaleString(); } },
+  { id: "runs", type: "range", label: "Runs averaged", min: 1, max: 10, step: 1, fmt: function (v) { return String(v); } }
+];
+var BASE = { kind: "assistant", learn: 0.03, handover: "portable", q: 0.2, forget: 0, a0: 0.5, stated: false,
+  copied: true, judged: true, p: 0.3, tau: 0.03, lam: 10, alpha: 0.1, settle: 0, align: 1,
+  change: "none", changeAt: 4000, T: 5000, runs: 3 };
+var PRESETS = [
+  ["No AI", { kind: "none" }],
+  ["AI coworker, never learns", { kind: "coworker", learn: 0 }],
+  ["AI coworker, learns", { kind: "coworker", learn: 0.03 }],
+  ["AI assistant, never learns", { kind: "assistant", learn: 0 }],
+  ["AI assistant, handed on", { kind: "assistant", learn: 0.03, handover: "inherited" }],
+  ["AI assistant, moves with the person", { kind: "assistant", learn: 0.03, handover: "portable" }],
+  ["Firms that do not come back", { kind: "coworker", learn: 0, p: 0.7, settle: 3, change: "off", changeAt: 4000, T: 8000 }]
+];
+var state = Object.assign({}, BASE);
+
+function buildControls() {
+  var form = $("controls"), fs = null;
+  CONTROLS.forEach(function (c) {
+    if (c.group) { fs = el("fieldset"); fs.appendChild(el("legend", {}, c.group)); form.appendChild(fs); return; }
+    var wrap = el("div", { "class": "ctl" + (c.type === "check" ? " check" : ""), id: "w_" + c.id });
+    var lab = el("label", { "for": "c_" + c.id });
+    var input;
+    if (c.type === "select") {
+      lab.appendChild(el("span", {}, c.label));
+      input = el("select", { id: "c_" + c.id });
+      c.options.forEach(function (o) { input.appendChild(el("option", { value: o[0] }, o[1])); });
+      wrap.appendChild(lab); wrap.appendChild(input);
+    } else if (c.type === "check") {
+      input = el("input", { type: "checkbox", id: "c_" + c.id });
+      lab.appendChild(input); lab.appendChild(el("span", {}, " " + c.label));
+      wrap.appendChild(lab);
+    } else {
+      lab.appendChild(el("span", {}, c.label));
+      lab.appendChild(el("output", { id: "o_" + c.id }));
+      input = el("input", { type: "range", id: "c_" + c.id, min: c.min, max: c.max, step: c.step });
+      wrap.appendChild(lab); wrap.appendChild(input);
+    }
+    input.addEventListener("input", function () {
+      state[c.id] = c.type === "check" ? input.checked : (c.type === "select" ? input.value : Number(input.value));
+      syncControls();
+    });
+    fs.appendChild(wrap);
+  });
+  var row = el("div", { style: "display:flex;gap:8px;margin-top:10px" });
+  var go = el("button", { "class": "primary", id: "runBtn", type: "button" }, "Run");
+  go.addEventListener("click", function () { startRun(); });
+  var clear = el("button", { type: "button" }, "Clear chart");
+  clear.addEventListener("click", function () { runsOnChart = []; drawAll(); });
+  row.appendChild(go); row.appendChild(clear);
+  form.appendChild(row);
+}
+function syncControls() {
+  CONTROLS.forEach(function (c) {
+    if (c.group) return;
+    var input = $("c_" + c.id);
+    if (c.type === "check") input.checked = !!state[c.id]; else input.value = state[c.id];
+    if (c.type === "range") $("o_" + c.id).textContent = c.fmt(Number(state[c.id]));
+    var vis = !c.show || (c.show === "ai" && state.kind !== "none") || c.show === state.kind;
+    $("w_" + c.id).style.display = vis ? "" : "none";
+  });
+  $("w_changeAt").style.display = state.change === "none" ? "none" : "";
+}
+function buildPresets() {
+  PRESETS.forEach(function (p) {
+    var b = el("button", { type: "button" }, p[0]);
+    b.addEventListener("click", function () { state = Object.assign({}, BASE, { runs: state.runs }, p[1]); syncControls(); startRun(p[0]); });
+    $("presets").appendChild(b);
+  });
+}
+
+/* --------------------------------------------- settings -> model parameters */
+function toParams(s) {
+  var par = { p: s.p, tau: s.tau, lam: s.lam, alpha: s.alpha, settle_half: s.settle, novice_alignment: s.align,
+    T: s.T, every: 10, a0: s.a0, cw_start: ARRIVE, pa_start: ARRIVE };
+  if (s.kind === "coworker") {
+    par.cw_share = s.q; par.cw_learn = s.learn; par.cw_forget = s.forget;
+    par.cw_copied = s.copied ? 1 : 0; par.cw_judged = s.judged ? 1 : 0;
+  } else if (s.kind === "assistant") {
+    par.pa_rely = s.q; par.pa_learn = s.learn; par.pa_forget = s.forget; par.pa_handover = s.handover;
+    par.pa_base = s.stated ? "stated" : "default";
+  }
+  var ch = { learn: s.kind === "coworker" ? { cw_learn: 0.03 } : { pa_learn: 0.03 }, handon: { pa_handover: "inherited" },
+    remove: { pa_rely: 0 }, nofit: { cw_judged: 0 }, off: { cw_judged: 0, cw_copied: 0 } }[s.change];
+  var applies = ch && s.kind !== "none" && s.changeAt < s.T &&
+    !((s.change === "handon" || s.change === "remove") && s.kind !== "assistant") &&
+    !((s.change === "nofit" || s.change === "off") && s.kind !== "coworker");
+  if (applies) { par.switch_at = s.changeAt; par.switch_to = ch; }
+  return { par: par, changed: !!applies };
+}
+function describe(s) {
+  if (s.kind === "none") return "No AI" + extras(s);
+  var learn = s.learn === 0 ? "never learns" : "learns" + (s.learn !== 0.03 ? " at " + s.learn : "");
+  if (s.forget > 0) learn += ", forgets";
+  var name = s.kind === "coworker" ? "AI coworker, " + learn
+    : "AI assistant, " + learn + ", " + { inherited: "handed on", portable: "moves with the person", fresh: "new one for each hire" }[s.handover];
+  if (s.kind === "assistant" && s.stated) name += ", given the stated culture";
+  return name + extras(s);
+}
+function extras(s) {
+  var x = [];
+  if (s.p !== 0.3) x.push(Math.round(s.p * 100) + "% experienced");
+  if (s.settle > 0) x.push("habits settle early");
+  if (s.lam === 0) x.push("random exit");
+  if (s.tau !== 0.03) x.push("turnover " + (s.tau * 100).toFixed(1) + "%");
+  if (s.align !== 1) x.push("novices start nearer 0.5");
+  if (s.change !== "none" && s.kind !== "none") x.push({ learn: "then starts to learn", handon: "then handed on",
+    remove: "then removed", nofit: "then no longer counts in fit", off: "then switched off" }[s.change]);
+  return x.length ? " (" + x.join(", ") + ")" : "";
+}
+
+/* ------------------------------------------------------------------ running */
+var runsOnChart = [], busy = false, showG = false;
+function mean(a, lo, hi, t) { var s = 0, c = 0; for (var i = 0; i < a.length; i++) if (t[i] >= lo && t[i] < hi) { s += a[i]; c++; } return c ? s / c : NaN; }
+
+function startRun(label) {
+  if (busy) return;
+  busy = true; $("runBtn").disabled = true;
+  var s = Object.assign({}, state), conv = toParams(s), n = s.runs, k = 0, acc = null;
+  function step() {
+    $("status").textContent = "Running " + (k + 1) + " of " + n + "…";
+    setTimeout(function () {
+      var r = IronCage.run(Object.assign({}, conv.par, { seed: 1000 + k + Math.floor(Math.random() * 1e6) }));
+      if (!acc) acc = { t: r.t, D: r.D.slice(), G: r.G.slice(), firm: r.firmMeans.slice(), S: r.S,
+        share: r.share_experienced, en: r.exit_novice, ee: r.exit_experienced };
+      else {
+        for (var i = 0; i < r.D.length; i++) { acc.D[i] += r.D[i]; acc.G[i] += r.G[i]; }
+        for (i = 0; i < r.firmMeans.length; i++) acc.firm[i] += r.firmMeans[i];
+        acc.share += r.share_experienced; acc.en += r.exit_novice; acc.ee += r.exit_experienced;
+      }
+      k++;
+      if (k < n) return step();
+      for (var i = 0; i < acc.D.length; i++) { acc.D[i] /= n; acc.G[i] /= n; }
+      for (i = 0; i < acc.firm.length; i++) acc.firm[i] /= n;
+      acc.share /= n; acc.en /= n; acc.ee /= n;
+      finish(s, conv, acc, label);
+    }, 15);
+  }
+  step();
+}
+function finish(s, conv, r, label) {
+  var used = runsOnChart.map(function (x) { return x.color; });
+  if (runsOnChart.length >= COLORS.length) used.splice(used.indexOf(runsOnChart.shift().color), 1);
+  var color = COLORS.filter(function (c) { return used.indexOf(c) < 0; })[0];
+  var T = s.T;
+  runsOnChart.push({ name: label || describe(s), color: color, s: s, r: r, changed: conv.changed,
+    before: mean(r.D, 1000, ARRIVE, r.t), endD: mean(r.D, T - 1000, T, r.t), endG: mean(r.G, T - 1000, T, r.t) });
+  busy = false; $("runBtn").disabled = false;
+  $("status").textContent = "Averaged over " + s.runs + (s.runs === 1 ? " run." : " runs.");
+  drawAll();
+}
+
+/* ------------------------------------------------------------------- charts */
+function lineChart(host, cfg) {
+  host.textContent = "";
+  var W = Math.max(300, host.clientWidth), H = cfg.height || 300;
+  var direct = cfg.direct && cfg.series.length <= 4 && W > 560;
+  var m = { l: 38, r: direct ? 168 : 14, t: 10, b: 34 };
+  var xs = cfg.series.map(function (s) { return s.x[s.x.length - 1]; });
+  var xMax = cfg.xMax || Math.max.apply(null, xs.concat([1])), xMin = cfg.xMin || 0;
+  var X = function (v) { return m.l + (v - xMin) / (xMax - xMin) * (W - m.l - m.r); };
+  var Y = function (v) { return m.t + (1 - v / 1.0) * (H - m.t - m.b); };
+  var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, height: H, tabindex: "0", role: "img",
+    "aria-label": cfg.label || "Line chart" });
+  [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: css(v === 0 ? "--axis" : "--grid"), "stroke-width": 1 }));
+    var tx = svgEl("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") });
+    tx.textContent = v.toFixed(2).replace(/0$/, "").replace(/\.$/, ""); svg.appendChild(tx);
+  });
+  var stepX = (xMax - xMin) > 6000 ? 2000 : 1000;
+  for (var v = Math.ceil(xMin / stepX) * stepX; v <= xMax; v += stepX) {
+    var tx = svgEl("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11, fill: css("--muted") });
+    tx.textContent = v.toLocaleString(); svg.appendChild(tx);
+  }
+  var xl = svgEl("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle", "font-size": 11, fill: css("--muted") });
+  xl.textContent = cfg.xLabel || "Round"; svg.appendChild(xl);
+  (cfg.marks || []).forEach(function (mk) {
+    svg.appendChild(svgEl("line", { x1: X(mk.x), x2: X(mk.x), y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-dasharray": "3 3" }));
+    var tx = svgEl("text", { x: X(mk.x) + 4, y: m.t + 10, "font-size": 11, fill: css("--text-2") });
+    tx.textContent = mk.label; svg.appendChild(tx);
+  });
+  var ends = [];
+  cfg.series.forEach(function (s) {
+    var d = "";
+    for (var i = 0; i < s.x.length; i++) d += (i ? "L" : "M") + X(s.x[i]).toFixed(1) + " " + Y(s.y[i]).toFixed(1);
+    svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: css(s.color), "stroke-width": 2, "stroke-linejoin": "round" }));
+    ends.push({ y: Y(s.y[s.y.length - 1]), x: X(s.x[s.x.length - 1]), s: s });
+  });
+  if (direct) {
+    ends.sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 26) ends[i].y = ends[i - 1].y + 26;
+    ends.forEach(function (e) {
+      var words = e.s.name.split(" "), lines = [""], maxc = 26;
+      words.forEach(function (wd) { if ((lines[lines.length - 1] + " " + wd).length > maxc && lines.length < 2) lines.push(wd); else lines[lines.length - 1] += (lines[lines.length - 1] ? " " : "") + wd; });
+      if (lines[1] && lines[1].length > maxc) lines[1] = lines[1].slice(0, maxc - 1) + "…";
+      svg.appendChild(svgEl("line", { x1: e.x + 4, x2: e.x + 14, y1: e.y, y2: e.y, stroke: css(e.s.color), "stroke-width": 2 }));
+      lines.forEach(function (ln, li) {
+        var tx = svgEl("text", { x: e.x + 18, y: e.y + 4 + li * 12 - (lines.length - 1) * 6, "font-size": 11, fill: css("--text-2") });
+        tx.textContent = ln; svg.appendChild(tx);
+      });
+    });
+  }
+  var cross = svgEl("line", { y1: m.t, y2: H - m.b, stroke: css("--text-2"), "stroke-width": 1, visibility: "hidden" });
+  svg.appendChild(cross);
+  var dots = cfg.series.map(function (s) {
+    var c = svgEl("circle", { r: 4, fill: css(s.color), stroke: css("--surface"), "stroke-width": 2, visibility: "hidden" });
+    svg.appendChild(c); return c;
+  });
+  host.appendChild(svg);
+  var tip = el("div", { "class": "tip" }); host.appendChild(tip);
+  var cur = null;
+  function nearest(s, xv) { var lo = 0, hi = s.x.length - 1; while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (s.x[mid] < xv) lo = mid; else hi = mid; } return (xv - s.x[lo] < s.x[hi] - xv) ? lo : hi; }
+  function show(xv) {
+    xv = Math.max(xMin, Math.min(xMax, xv)); cur = xv;
+    cross.setAttribute("x1", X(xv)); cross.setAttribute("x2", X(xv)); cross.setAttribute("visibility", "visible");
+    tip.textContent = "";
+    tip.appendChild(el("div", { "class": "h" }, (cfg.xLabel || "Round") + " " + Math.round(xv).toLocaleString()));
+    cfg.series.forEach(function (s, si) {
+      if (xv > s.x[s.x.length - 1]) { dots[si].setAttribute("visibility", "hidden"); return; }
+      var i = nearest(s, xv);
+      dots[si].setAttribute("cx", X(s.x[i])); dots[si].setAttribute("cy", Y(s.y[i])); dots[si].setAttribute("visibility", "visible");
+      var row = el("div", { "class": "r" }), key = el("span", { "class": "key" });
+      key.style.borderTopColor = css(s.color);
+      row.appendChild(key); row.appendChild(el("b", {}, s.y[i].toFixed(2))); row.appendChild(el("span", { "class": "nm" }, s.name));
+      tip.appendChild(row);
+    });
+    tip.style.display = "block";
+    var px = X(xv) / W * host.clientWidth, left = px + 14;
+    if (left + tip.offsetWidth > host.clientWidth) left = px - tip.offsetWidth - 14;
+    tip.style.left = Math.max(0, left) + "px"; tip.style.top = "8px";
+  }
+  function hide() { cross.setAttribute("visibility", "hidden"); dots.forEach(function (c) { c.setAttribute("visibility", "hidden"); }); tip.style.display = "none"; cur = null; }
+  svg.addEventListener("pointermove", function (ev) {
+    var box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) / box.width * W;
+    if (px < m.l || px > W - m.r) return hide();
+    show(xMin + (px - m.l) / (W - m.l - m.r) * (xMax - xMin));
+  });
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", function (ev) {
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    ev.preventDefault();
+    show((cur === null ? (xMin + xMax) / 2 : cur) + (ev.key === "ArrowRight" ? 1 : -1) * (xMax - xMin) / 50);
+  });
+}
+
+function firmChart(host, run) {
+  host.textContent = "";
+  if (!run) return;
+  var W = Math.max(260, host.clientWidth), H = 260, m = { l: 40, r: 12, t: 10, b: 36 };
+  var X = function (v) { return m.l + v * (W - m.l - m.r); }, Y = function (v) { return m.t + (1 - v) * (H - m.t - m.b); };
+  var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img", "aria-label": "Each firm's stated culture and average habit" });
+  [0, 0.5, 1].forEach(function (v) {
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: css(v === 0 ? "--axis" : "--grid") }));
+    var a = svgEl("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }); a.textContent = String(v); svg.appendChild(a);
+    var b = svgEl("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }); b.textContent = String(v); svg.appendChild(b);
+  });
+  svg.appendChild(svgEl("line", { x1: X(0), y1: Y(0), x2: X(1), y2: Y(1), stroke: css("--axis"), "stroke-dasharray": "4 4" }));
+  var xl = svgEl("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle", "font-size": 11, fill: css("--muted") });
+  xl.textContent = "What the firm says (stated culture)"; svg.appendChild(xl);
+  var yl = svgEl("text", { x: 10, y: (m.t + H - m.b) / 2, "text-anchor": "middle", "font-size": 11, fill: css("--muted"),
+    transform: "rotate(-90 10 " + (m.t + H - m.b) / 2 + ")" });
+  yl.textContent = "What its people do"; svg.appendChild(yl);
+  host.appendChild(svg);
+  var tip = el("div", { "class": "tip" }); host.appendChild(tip);
+  run.r.S.forEach(function (s, k) {
+    var y = run.r.firm[k];
+    var dot = svgEl("circle", { cx: X(s), cy: Y(y), r: 5, fill: css(run.color), stroke: css("--surface"), "stroke-width": 2 });
+    var hit = svgEl("circle", { cx: X(s), cy: Y(y), r: 12, fill: "transparent", tabindex: "0" });
+    function on() {
+      tip.textContent = ""; tip.appendChild(el("div", { "class": "h" }, "Firm " + (k + 1)));
+      var r1 = el("div", { "class": "r" }); r1.appendChild(el("b", {}, s.toFixed(2))); r1.appendChild(el("span", { "class": "nm" }, "says")); tip.appendChild(r1);
+      var r2 = el("div", { "class": "r" }); r2.appendChild(el("b", {}, y.toFixed(2))); r2.appendChild(el("span", { "class": "nm" }, "does")); tip.appendChild(r2);
+      tip.style.display = "block";
+      var px = X(s) / W * host.clientWidth; tip.style.left = Math.min(px + 12, host.clientWidth - 160) + "px"; tip.style.top = Math.max(0, Y(y) - 50) + "px";
+      dot.setAttribute("r", 7);
+    }
+    function off() { tip.style.display = "none"; dot.setAttribute("r", 5); }
+    hit.addEventListener("pointerenter", on); hit.addEventListener("pointerleave", off);
+    hit.addEventListener("focus", on); hit.addEventListener("blur", off);
+    svg.appendChild(dot); svg.appendChild(hit);
+  });
+}
+
+function drawAll() {
+  var latest = runsOnChart[runsOnChart.length - 1];
+  // tiles
+  var tiles = $("tiles"); tiles.textContent = "";
+  function tile(k, v, n) { var t = el("div", { "class": "tile" }); t.appendChild(el("div", { "class": "k" }, k)); t.appendChild(el("div", { "class": "v" }, v)); if (n) t.appendChild(el("div", { "class": "n" }, n)); tiles.appendChild(t); }
+  if (latest) {
+    var s = latest.s;
+    tile("D before the AI", f2(latest.before), "rounds 1,000 to 2,000");
+    tile("D at the end", f2(latest.endD), "last 1,000 rounds");
+    tile("G at the end", f2(latest.endG), "how far apart firms are");
+    if (s.align === 1 && s.settle === 0 && s.forget === 0 && !latest.changed && !(s.kind === "assistant" && s.stated) && !(s.kind === "coworker" && (!s.copied || !s.judged))) {
+      var kind = s.kind === "none" ? "none" : ((s.kind === "coworker" || s.handover === "inherited") ? "kept" : "moves");
+      tile("Equation 6", f2(IronCage.predicted({ q: s.q, learn: s.learn, tau: s.tau, p: s.p, alpha: s.alpha }, kind)), "long-run D with random exit");
+    }
+    tile("Experienced hires", pct(latest.r.share), "share of people at the end");
+    tile("Leaving per round", pct(latest.r.en) + " / " + pct(latest.r.ee), "novices / experienced hires");
+  }
+  // legend with remove buttons
+  var lg = $("runLegend"); lg.textContent = "";
+  runsOnChart.forEach(function (r, i) {
+    var item = el("span"), key = el("span", { "class": "key" }); key.style.borderTopColor = css(r.color);
+    item.appendChild(key); item.appendChild(el("span", {}, r.name));
+    var x = el("button", { type: "button", "aria-label": "Remove " + r.name }, "×");
+    x.addEventListener("click", function () { runsOnChart.splice(i, 1); drawAll(); });
+    item.appendChild(x); lg.appendChild(item);
+  });
+  var toggle = el("button", { type: "button", style: "margin-left:auto;border:1px solid var(--axis);padding:2px 8px" }, showG ? "Show D" : "Show G");
+  toggle.addEventListener("click", function () { showG = !showG; drawAll(); });
+  lg.appendChild(toggle);
+  $("chartTitle").textContent = showG ? "G over time: how far apart firms are in what their people do"
+    : "D over time: how much of the difference on paper shows up in practice";
+  var marks = [{ x: ARRIVE, label: "AI arrives" }];
+  if (latest && latest.changed) marks.push({ x: latest.s.changeAt, label: "rule changes" });
+  lineChart($("mainChart"), { series: runsOnChart.map(function (r) { return { name: r.name, color: r.color, x: r.r.t, y: showG ? r.r.G : r.r.D }; }),
+    marks: marks, direct: true, height: 320, label: "D over rounds for each run" });
+  firmChart($("firmChart"), latest);
+  // table of runs
+  var tb = $("runTable"); tb.textContent = "";
+  var hr = el("tr"); ["Run", "D before", "D end", "G end", "Experienced"].forEach(function (h, i) { hr.appendChild(el("th", i ? { "class": "num" } : {}, h)); }); tb.appendChild(hr);
+  runsOnChart.forEach(function (r) {
+    var tr = el("tr"); tr.appendChild(el("td", {}, r.name));
+    [f2(r.before), f2(r.endD), f2(r.endG), pct(r.r.share)].forEach(function (v) { tr.appendChild(el("td", { "class": "num" }, v)); });
+    tb.appendChild(tr);
+  });
+}
+
+/* ------------------------------------------------------ results in the paper */
+function paperSection() {
+  var host = $("paper"), P = window.PAPER;
+  if (!P) { host.appendChild(el("p", { "class": "note" }, "Run python3 reproduce.py and python3 build_page.py to fill this section.")); return; }
+  function table(title, head, rows, note) {
+    var card = el("div", { "class": "card", style: "margin-top:16px" }); card.appendChild(el("h3", {}, title));
+    var sc = el("div", { "class": "scroll" }), t = el("table"), hr = el("tr");
+    head.forEach(function (h, i) { hr.appendChild(el("th", i ? { "class": "num" } : {}, h)); }); t.appendChild(hr);
+    rows.forEach(function (r) { var tr = el("tr"); r.forEach(function (c, i) { tr.appendChild(el("td", i ? { "class": "num" } : {}, c)); }); t.appendChild(tr); });
+    sc.appendChild(t); card.appendChild(sc); if (note) card.appendChild(el("p", { "class": "note", style: "margin-top:8px" }, note));
+    host.appendChild(card);
+  }
+  function figure(title, panels, note) {
+    var card = el("div", { "class": "card", style: "margin-top:16px" }); card.appendChild(el("h3", {}, title));
+    var grid = el("div", { "class": "two" }); card.appendChild(grid);
+    panels.forEach(function (p) {
+      var box = el("div"); box.appendChild(el("p", { "class": "note", style: "font-weight:600;margin-bottom:4px" }, p.title));
+      var lg = el("div", { "class": "legend" });
+      p.series.forEach(function (s) { var it = el("span"), key = el("span", { "class": "key" }); key.style.borderTopColor = css(s.color); it.appendChild(key); it.appendChild(el("span", {}, s.name)); lg.appendChild(it); });
+      box.appendChild(lg);
+      var ch = el("div", { "class": "chart" }); box.appendChild(ch); grid.appendChild(box);
+      p.draw = function () { lineChart(ch, { series: p.series, marks: p.marks, height: 260, xMin: p.xMin, label: p.title }); };
+      redraws.push(p.draw);
+    });
+    if (note) card.appendChild(el("p", { "class": "note", style: "margin-top:8px" }, note));
+    host.appendChild(card);
+    panels.forEach(function (p) { p.draw(); });
+  }
+  if (P.table1) table("Table 1. How far apart firms stay in practice: G, with D in brackets", P.table1.head, P.table1.rows, P.table1.note);
+  if (P.figure2) figure("Figure 2. D after the same AI arrives in every firm", P.figure2.map(panel), "The AI arrives at round 2,000.");
+  if (P.table2) table("Table 2. D in other workforces", P.table2.head, P.table2.rows, "Average of 8 runs.");
+  if (P.figure3) figure("Figure 3. When firms come back", P.figure3.map(panel), "The AI arrives at round 2,000 and the rule changes at round 4,000.");
+  if (P.rows) {
+    var det = el("details", { "class": "card", style: "margin-top:16px" });
+    det.appendChild(el("summary", {}, "Every number in the paper next to the reproduced number (" + P.rows.length + ")"));
+    var search = el("input", { type: "search", placeholder: "Filter, for example Table 2 or Coming back", "aria-label": "Filter the numbers" });
+    det.appendChild(search);
+    var sc = el("div", { "class": "scroll" }), t = el("table"); sc.appendChild(t); det.appendChild(sc); host.appendChild(det);
+    function fill() {
+      var q = search.value.toLowerCase(); t.textContent = "";
+      var hr = el("tr"); ["Where", "What", "Paper", "Reproduced"].forEach(function (h, i) { hr.appendChild(el("th", i > 1 ? { "class": "num" } : {}, h)); }); t.appendChild(hr);
+      P.rows.forEach(function (r) {
+        if (q && (r[0] + " " + r[1]).toLowerCase().indexOf(q) < 0) return;
+        var tr = el("tr"); tr.appendChild(el("td", {}, r[0])); tr.appendChild(el("td", {}, r[1]));
+        tr.appendChild(el("td", { "class": "num" }, r[2] === null ? "" : String(r[2])));
+        tr.appendChild(el("td", { "class": "num" }, r[3] === null ? "" : String(r[3]))); t.appendChild(tr);
+      });
+    }
+    search.addEventListener("input", fill); fill();
+  }
+  function panel(p) {
+    return { title: p.title, xMin: p.xMin, marks: (p.marks || []).map(function (x) { return { x: x[0], label: x[1] }; }),
+      series: p.series.map(function (s) { return { name: s.name, color: s.color, x: p.t, y: s.y }; }) };
+  }
+}
+
+var redraws = [];
+buildPresets(); buildControls(); syncControls(); drawAll(); paperSection();
+var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { drawAll(); redraws.forEach(function (f) { f(); }); }, 150); });
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { drawAll(); redraws.forEach(function (f) { f(); }); });
+// first view: the paper's main comparison
+(function () {
+  var first = PRESETS[4], second = PRESETS[5];
+  state = Object.assign({}, BASE, first[1]); syncControls(); startRun(first[0]);
+  var wait = setInterval(function () { if (busy) return; clearInterval(wait); state = Object.assign({}, BASE, second[1]); syncControls(); startRun(second[0]); }, 100);
+})();
+</script>
+</body>
+</html>
