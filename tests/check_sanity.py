@@ -67,13 +67,13 @@ d = [np.mean([end(run(Params(pa_rely=0.2, pa_learn=l, seed=s, **AI))) for s in r
 check("D rises with the learning speed of an AI assistant that moves with the person",
       all(d[i] < d[i + 1] for i in range(4)), " < ".join(f"{x:.2f}" for x in d))
 
-# 9. Equation 6 with random exit.
+# 9. Equation 7 with random exit.
 for l, kept in ((0.0, False), (0.03, False), (0.03, True)):
     g = (1.0 if l > 0 else 0.0) if kept else (l / (l + 0.03) if l > 0 else 0.0)
     pred = 0.03 * 0.7 / (0.10 * 0.2 * (1 - g) + 0.03)
     rule = "inherited" if kept else "portable"
     sim = np.mean([end(run(Params(lam=0.0, pa_rely=0.2, pa_learn=l, pa_handover=rule, T=4000, seed=s)), last=1500) for s in range(4)])
-    check(f"equation 6, learning speed {l}, {'handed on' if kept else 'moves with the person'}",
+    check(f"equation 7, learning speed {l}, {'handed on' if kept else 'moves with the person'}",
           abs(sim - pred) < 0.015, f"simulated {sim:.3f}, predicted {pred:.3f}")
 
 # 10. Habits and outcomes stay in range.

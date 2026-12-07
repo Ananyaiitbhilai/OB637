@@ -36,7 +36,7 @@ pip install -r requirements.txt
 jupyter notebook iron_cage_model.ipynb
 ```
 
-The notebook has sliders for the settings, and rebuilds Table 1, Figure 2, equation 6 and Figure 3 in about two minutes.
+The notebook has sliders for the settings, and rebuilds Table 1, Figure 2, equation 7 and Figure 3 in about two minutes.
 
 **From Python.**
 
@@ -61,7 +61,7 @@ python3 make_model_diagram.py   # Figure 1
 | --- | --- |
 | `main` | Table 1, Figure 2, the dip when a learning AI arrives |
 | `settings` | Table 2, Figure A1, G against D in 21 settings |
-| `equation` | Equation 6 against simulation (Tables A2 and A3) |
+| `equation` | Equation 7 against simulation (Tables A2 and A3) |
 | `rule_change` | The rule changes at round 4,000 (Figure 3 left) |
 | `coming_back` | Firms that do not come back (Figure 3 right) and the lock-in runs |
 | `workforces` | The same two tests in nine workforces |

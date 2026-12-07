@@ -73,25 +73,25 @@ Made by `python3 reproduce.py`. A row is marked when the two differ by more than
 | Appendix, Two outcomes | lowest correlation with stated culture | 0.81 | 0.81 |  |
 | Appendix, Other settings | settings where moving with the person ends below the AI coworker | 21 | 21.0 |  |
 | Appendix, Other settings | settings where firm-kept AI ends within 0.03 of no AI | 21 | 21.0 |  |
-| Table A2 | equation 6, learn 0.0 | 0.42 | 0.42 |  |
+| Table A2 | equation 7, learn 0.0 | 0.42 | 0.42 |  |
 | Table A2 | simulated, random exit, learn 0.0 | 0.42 | 0.42 |  |
 | Table A2 | simulated, misfit exit, learn 0.0 | 0.4 | 0.4 |  |
-| Table A2 | equation 6, learn 0.003 | 0.44 | 0.44 |  |
+| Table A2 | equation 7, learn 0.003 | 0.44 | 0.44 |  |
 | Table A2 | simulated, random exit, learn 0.003 | 0.43 | 0.43 |  |
 | Table A2 | simulated, misfit exit, learn 0.003 | 0.43 | 0.43 |  |
-| Table A2 | equation 6, learn 0.01 | 0.47 | 0.47 |  |
+| Table A2 | equation 7, learn 0.01 | 0.47 | 0.47 |  |
 | Table A2 | simulated, random exit, learn 0.01 | 0.46 | 0.46 |  |
 | Table A2 | simulated, misfit exit, learn 0.01 | 0.5 | 0.5 |  |
-| Table A2 | equation 6, learn 0.03 | 0.52 | 0.52 |  |
+| Table A2 | equation 7, learn 0.03 | 0.52 | 0.52 |  |
 | Table A2 | simulated, random exit, learn 0.03 | 0.52 | 0.52 |  |
 | Table A2 | simulated, misfit exit, learn 0.03 | 0.61 | 0.61 |  |
-| Table A2 | equation 6, learn 0.1 | 0.61 | 0.61 |  |
+| Table A2 | equation 7, learn 0.1 | 0.61 | 0.61 |  |
 | Table A2 | simulated, random exit, learn 0.1 | 0.6 | 0.6 |  |
 | Table A2 | simulated, misfit exit, learn 0.1 | 0.75 | 0.75 |  |
-| Table A2 | equation 6, learn 0.3 | 0.66 | 0.66 |  |
+| Table A2 | equation 7, learn 0.3 | 0.66 | 0.66 |  |
 | Table A2 | simulated, random exit, learn 0.3 | 0.65 | 0.65 |  |
 | Table A2 | simulated, misfit exit, learn 0.3 | 0.83 | 0.83 |  |
-| Table A2 | AI coworker that learns: equation 6 | 0.7 | 0.7 |  |
+| Table A2 | AI coworker that learns: equation 7 | 0.7 | 0.7 |  |
 | Table A2 | AI coworker that learns: simulated, random exit | 0.69 | 0.69 |  |
 | Table A3 | simulated, tau 0.01, learn 0.0 (predicted 0.23) |  | 0.24 |  |
 | Table A3 | simulated, tau 0.01, learn 0.003 (predicted 0.28) |  | 0.28 |  |
@@ -105,7 +105,7 @@ Made by `python3 reproduce.py`. A row is marked when the two differ by more than
 | Table A3 | simulated, tau 0.06, learn 0.03 (predicted 0.57) |  | 0.57 |  |
 | Table A3 | simulated, tau 0.06, learn 0.1 (predicted 0.62) |  | 0.61 |  |
 | Table A3 | simulated, tau 0.06, learn 0.3 (predicted 0.66) |  | 0.65 |  |
-| Results | largest gap between equation 6 and simulation with random exit | 0.01 | 0.01 |  |
+| Results | largest gap between equation 7 and simulation with random exit | 0.01 | 0.01 |  |
 | Results | one novice at 0.9 and a new AI assistant at 0.5: where they end | 0.74 | 0.74 |  |
 | Appendix, Changing the rule | AI assistant moves with the person, before the change | 0.61 | 0.61 |  |
 | Appendix, Changing the rule | AI assistant moves with the person -> handed on | 0.87 | 0.87 |  |

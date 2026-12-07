@@ -494,7 +494,7 @@ function drawAll() {
     tile("G at the end", f2(latest.endG), "how far apart firms are");
     if (s.align === 1 && s.settle === 0 && s.forget === 0 && !latest.changed && !(s.kind === "assistant" && s.stated) && !(s.kind === "coworker" && (!s.copied || !s.judged))) {
       var kind = s.kind === "none" ? "none" : ((s.kind === "coworker" || s.handover === "inherited") ? "kept" : "moves");
-      tile("Equation 6", f2(IronCage.predicted({ q: s.q, learn: s.learn, tau: s.tau, p: s.p, alpha: s.alpha }, kind)), "long-run D with random exit");
+      tile("Equation 7", f2(IronCage.predicted({ q: s.q, learn: s.learn, tau: s.tau, p: s.p, alpha: s.alpha }, kind)), "long-run D with random exit");
     }
     tile("Experienced hires", pct(latest.r.share), "share of people at the end");
     tile("Leaving per round", pct(latest.r.en) + " / " + pct(latest.r.ee), "novices / experienced hires");

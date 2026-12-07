@@ -13,7 +13,7 @@ figures in results/series.json (then: python3 make_paper_figures.py).
 Experiments
     main           Table 1, Figure 2, the dip and the recovery time
     settings       Table 2, Figure A1, G against D in 21 settings
-    equation       equation 6 against simulation (Tables A2 and A3)
+    equation       equation 7 against simulation (Tables A2 and A3)
     rule_change    the rule changes at round 4,000 (Figure 3 left, Appendix)
     coming_back    firms that do not come back (Figure 3 right, Appendix)
     workforces     the same two tests in nine workforces
@@ -370,7 +370,7 @@ def load(name):
 
 
 def predicted(l, tau, alpha=0.10, q=Q, p=0.3, rule="moves"):
-    """Equation 6: long-run D with random exit."""
+    """Equation 7: long-run D with random exit."""
     g = 1.0 if rule == "kept" else (l / (l + tau) if l > 0 else 0.0)
     return tau * (1 - p) / (alpha * q * (1 - g) + tau)
 
@@ -460,10 +460,10 @@ def report():
         a2 = {0.0: (0.42, 0.42, 0.40), 0.003: (0.44, 0.43, 0.43), 0.01: (0.47, 0.46, 0.50),
               0.03: (0.52, 0.52, 0.61), 0.1: (0.61, 0.60, 0.75), 0.3: (0.66, 0.65, 0.83)}
         for l, (eq, rnd, mis) in a2.items():
-            add("Table A2", f"equation 6, learn {l}", eq, predicted(l, 0.03))
+            add("Table A2", f"equation 7, learn {l}", eq, predicted(l, 0.03))
             add("Table A2", f"simulated, random exit, learn {l}", rnd, v("equation", f"random exit | moves | tau 0.03 | learn {l}"))
             add("Table A2", f"simulated, misfit exit, learn {l}", mis, v("equation", f"misfit exit | moves | learn {l}"))
-        add("Table A2", "AI coworker that learns: equation 6", 0.70, predicted(0.03, 0.03, rule="kept"))
+        add("Table A2", "AI coworker that learns: equation 7", 0.70, predicted(0.03, 0.03, rule="kept"))
         add("Table A2", "AI coworker that learns: simulated, random exit", 0.69, v("equation", "random exit | AI coworker that learns"))
         worst = 0.0
         for tau, l in itertools.product(TAUS, LEARN_SPEEDS):
@@ -471,7 +471,7 @@ def report():
             worst = max(worst, abs(got - predicted(l, tau)))
             if tau != 0.03:
                 add("Table A3", f"simulated, tau {tau}, learn {l} (predicted {predicted(l, tau):.2f})", None, got)
-        add("Results", "largest gap between equation 6 and simulation with random exit", 0.01, worst)
+        add("Results", "largest gap between equation 7 and simulation with random exit", 0.01, worst)
     e, b = 0.9, 0.5
     for _ in range(20000):
         e, b = e + 0.10 * Q * (b - e), b + LEARN * (e - b)

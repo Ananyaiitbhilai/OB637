@@ -175,7 +175,7 @@
     return out;
   }
 
-  /* Equation 6: long-run D with random exit. kind is "none", "kept" or "moves". */
+  /* Equation 7: long-run D with random exit. kind is "none", "kept" or "moves". */
   function predicted(par, kind) {
     var q = kind === "none" ? 0 : par.q, l = par.learn;
     var g = kind === "kept" ? (l > 0 ? 1 : 0) : (l > 0 ? l / (l + par.tau) : 0);
