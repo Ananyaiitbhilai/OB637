@@ -177,7 +177,7 @@ def jobs_workforces(seeds):
 
 
 def jobs_other_ais(seeds):
-    w = {"end": (4000, 5000)}
+    w = {"end": (3000, 4000)}
     jobs = []
     for p in (0.3, 0.7):
         cases = {
@@ -200,7 +200,7 @@ def jobs_other_ais(seeds):
         for c, kw in cases.items():
             for s in range(seeds):
                 jobs.append(("other_ais", f"{int(p * 100)}% experienced | {c}",
-                             dict(p=p, T=5000, every=20, **kw), s, w, False))
+                             dict(p=p, T=4000, every=20, **kw), s, w, False))
     return jobs
 
 
@@ -292,7 +292,7 @@ def one(job):
         for key in ("link", "gap", "corr", "pair_gap", "within_sd", "link_near", "link_far"):
             if key in r:
                 vals[f"{key}|{name}"] = float(np.nanmean(r[key][m]))
-    for key in ("share_experienced", "exit_novice", "exit_experienced"):
+    for key in ("share_experienced", "exit_novice", "exit_experienced", "misfit_ratio"):
         vals[key] = r[key]
     out = {"exp": exp, "cond": cond, "seed": seed, "vals": vals}
     if keep:
@@ -413,6 +413,8 @@ def report():
                 add("Results", f"rounds until back within 0.03 of the start, {c}", 250,
                     int(t[near[0]] - ARRIVE) if len(near) else None, 0)
         series["figure2"] = {c: m[c]["series"] for c in m} | {"t": m["no AI"]["t"]}
+        add("Model", "worst-fitting 5% leave this many times as often as a typical person (paper: three to five)", None,
+            v("main", "no AI", "misfit_ratio"), 1)
         add("Results", "spread of habits inside firms before AI", 0.06, v("main", "no AI", "within_sd|end"))
         add("Results", "spread of habits inside firms, AI coworker never learns", 0.07,
             v("main", "AI coworker, never learns", "within_sd|end"))
@@ -591,7 +593,7 @@ def report():
             c = f"who stays | AI coworker weight in fit {wgt}"
             add("Appendix, Who stays, other tests", f"weight {wgt}: experienced minus novice exit rate", None,
                 v(em, c, "exit_experienced") - v(em, c, "exit_novice"), 4)
-        add("Model", "worst-fitting 5% leave this many times as often as a typical person (paper: three to five)", None, v(em, "misfit exit | baseline", "ratio"), 1)
+        add("Model", "earlier model: worst-fitting 5% leave this many times as often as a typical person", None, v(em, "misfit exit | baseline", "ratio"), 1)
         a4 = {("Baseline", 0.3): (0.86, 0.80, 0.85, 0.85), ("Baseline", 0.03): (0.86, 0.63, 0.85, 0.86),
               ("Baseline", 0.003): (0.86, 0.41, 0.73, 0.85),
               ("70% experienced, habits settle early", 0.3): (0.81, 0.79, 0.83, 0.81),
@@ -600,11 +602,10 @@ def report():
         for (world, l), (bef, lowv, aft, end) in a4.items():
             ent = R[em][f"slow learning | {world} | learn {l}"]
             t, s = np.array(ent["t"]), np.array(ent["series"])
-            sm = np.convolve(s, np.ones(10) / 10, mode="same")
             add("Table A4", f"{world}, learn {l}: before AI", bef, s[(t >= 1500) & (t < 2000)].mean())
-            add("Table A4", f"{world}, learn {l}: lowest", lowv, sm[(t >= ARRIVE) & (t < 4950)].min())
+            add("Table A4", f"{world}, learn {l}: lowest", lowv, s[t >= ARRIVE].min())
             add("Table A4", f"{world}, learn {l}: 1,000 rounds after", aft, s[(t >= 2950) & (t < 3050)].mean())
-            add("Table A4", f"{world}, learn {l}: end", end, s[t >= 4000].mean())
+            add("Table A4", f"{world}, learn {l}: end (last 1,000 rounds)", end, ent["link|end"])
         add("Table A4 note", "habits settle early, AI that never learns", 0.05,
             v(em, "slow learning | 70% experienced, habits settle early | learn 0.0"))
 

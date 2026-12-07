@@ -30,6 +30,7 @@ Made by `python3 reproduce.py`. A row is marked when the two differ by more than
 | Results | D 35 rounds after the AI arrives, AI assistant, learns, handed on | 0.64 | 0.66 |  |
 | Results | rounds until back within 0.03 of the start, AI assistant, learns, handed on | 250 | 235.0 |  |
 | Results | D 35 rounds after the AI arrives, AI assistant, learns, moves with the person | 0.64 | 0.64 |  |
+| Model | worst-fitting 5% leave this many times as often as a typical person (paper: three to five) |  | 5.0 |  |
 | Results | spread of habits inside firms before AI | 0.06 | 0.06 |  |
 | Results | spread of habits inside firms, AI coworker never learns | 0.07 | 0.07 |  |
 | Table 2 | Baseline: no AI | 0.86 | 0.86 |  |
@@ -139,14 +140,14 @@ Made by `python3 reproduce.py`. A row is marked when the two differ by more than
 | Results, Coming back | workforces (of nine) where firms do not come back after the AI starts to learn | 1 | 1.0 |  |
 | Appendix, Lock-in | workforces (of nine) where a slow AI coworker that sped up left firms below no AI | 1 | 1.0 |  |
 | Appendix, Other follow-up runs | AI coworker that loses half of what it learns | 0.51 | 0.51 |  |
-| Appendix, Other follow-up runs | handed-on AI assistant that loses half | 0.56 | 0.57 |  |
+| Appendix, Other follow-up runs | handed-on AI assistant that loses half | 0.56 | 0.56 |  |
 | Appendix (earlier draft) | AI assistant that moves with the person and loses half | 0.51 | 0.51 |  |
 | Table A2 | moves with the person, learns fast (0.3) | 0.83 | 0.83 |  |
-| Appendix, AI assistant given the stated culture | 30% experienced: no AI | 0.87 | 0.86 |  |
+| Appendix, AI assistant given the stated culture | 30% experienced: no AI | 0.87 | 0.87 |  |
 | Appendix, AI assistant given the stated culture | 30% experienced: AI assistant given the stated culture, moves with the person | 0.92 | 0.92 |  |
 | Appendix, AI assistant given the stated culture | 30% experienced: AI assistant given the stated culture, new one for each hire | 0.93 | 0.93 |  |
 | Appendix, AI assistant given the stated culture | 70% experienced: no AI | 0.24 | 0.24 |  |
-| Appendix, AI assistant given the stated culture | 70% experienced: AI assistant given the stated culture, moves with the person | 0.21 | 0.22 |  |
+| Appendix, AI assistant given the stated culture | 70% experienced: AI assistant given the stated culture, moves with the person | 0.21 | 0.21 |  |
 | Appendix, AI assistant given the stated culture | 70% experienced: AI assistant given the stated culture, new one for each hire | 0.75 | 0.75 |  |
 | Appendix, Other follow-up runs | AI coworkers that never learn, one per team | 0.34 | 0.34 |  |
 | Appendix, Other follow-up runs | placed in two teams: those teams | 0.29 | 0.29 |  |
@@ -180,29 +181,29 @@ Made by `python3 reproduce.py`. A row is marked when the two differ by more than
 | Appendix, Who stays, other tests | weight 0.85: experienced minus novice exit rate |  | 0.0101 |  |
 | Appendix, Who stays, other tests | weight 0.9: experienced minus novice exit rate |  | -0.0036 |  |
 | Appendix, Who stays, other tests | weight 0.95: experienced minus novice exit rate |  | -0.0097 |  |
-| Model | worst-fitting 5% leave this many times as often as a typical person (paper: three to five) |  | 5.0 |  |
+| Model | earlier model: worst-fitting 5% leave this many times as often as a typical person |  | 5.0 |  |
 | Table A4 | Baseline, learn 0.3: before AI | 0.86 | 0.86 |  |
-| Table A4 | Baseline, learn 0.3: lowest | 0.8 | 0.81 |  |
+| Table A4 | Baseline, learn 0.3: lowest | 0.8 | 0.8 |  |
 | Table A4 | Baseline, learn 0.3: 1,000 rounds after | 0.85 | 0.85 |  |
-| Table A4 | Baseline, learn 0.3: end | 0.85 | 0.85 |  |
+| Table A4 | Baseline, learn 0.3: end (last 1,000 rounds) | 0.85 | 0.85 |  |
 | Table A4 | Baseline, learn 0.03: before AI | 0.86 | 0.86 |  |
-| Table A4 | Baseline, learn 0.03: lowest | 0.63 | 0.64 |  |
+| Table A4 | Baseline, learn 0.03: lowest | 0.63 | 0.63 |  |
 | Table A4 | Baseline, learn 0.03: 1,000 rounds after | 0.85 | 0.85 |  |
-| Table A4 | Baseline, learn 0.03: end | 0.86 | 0.86 |  |
+| Table A4 | Baseline, learn 0.03: end (last 1,000 rounds) | 0.86 | 0.86 |  |
 | Table A4 | Baseline, learn 0.003: before AI | 0.86 | 0.86 |  |
-| Table A4 | Baseline, learn 0.003: lowest | 0.41 | 0.42 |  |
+| Table A4 | Baseline, learn 0.003: lowest | 0.41 | 0.41 |  |
 | Table A4 | Baseline, learn 0.003: 1,000 rounds after | 0.73 | 0.73 |  |
-| Table A4 | Baseline, learn 0.003: end | 0.85 | 0.84 |  |
+| Table A4 | Baseline, learn 0.003: end (last 1,000 rounds) | 0.85 | 0.84 |  |
 | Table A4 | 70% experienced, habits settle early, learn 0.3: before AI | 0.81 | 0.81 |  |
-| Table A4 | 70% experienced, habits settle early, learn 0.3: lowest | 0.79 | 0.8 |  |
+| Table A4 | 70% experienced, habits settle early, learn 0.3: lowest | 0.79 | 0.79 |  |
 | Table A4 | 70% experienced, habits settle early, learn 0.3: 1,000 rounds after | 0.83 | 0.83 |  |
-| Table A4 | 70% experienced, habits settle early, learn 0.3: end | 0.81 | 0.81 |  |
+| Table A4 | 70% experienced, habits settle early, learn 0.3: end (last 1,000 rounds) | 0.81 | 0.81 |  |
 | Table A4 | 70% experienced, habits settle early, learn 0.03: before AI | 0.81 | 0.81 |  |
 | Table A4 | 70% experienced, habits settle early, learn 0.03: lowest | 0.73 | 0.73 |  |
 | Table A4 | 70% experienced, habits settle early, learn 0.03: 1,000 rounds after | 0.79 | 0.79 |  |
-| Table A4 | 70% experienced, habits settle early, learn 0.03: end | 0.8 | 0.81 |  |
+| Table A4 | 70% experienced, habits settle early, learn 0.03: end (last 1,000 rounds) | 0.8 | 0.81 |  |
 | Table A4 | 70% experienced, habits settle early, learn 0.003: before AI | 0.81 | 0.81 |  |
-| Table A4 | 70% experienced, habits settle early, learn 0.003: lowest | 0.05 | 0.06 |  |
+| Table A4 | 70% experienced, habits settle early, learn 0.003: lowest | 0.05 | 0.05 |  |
 | Table A4 | 70% experienced, habits settle early, learn 0.003: 1,000 rounds after | 0.09 | 0.09 |  |
-| Table A4 | 70% experienced, habits settle early, learn 0.003: end | 0.06 | 0.06 |  |
+| Table A4 | 70% experienced, habits settle early, learn 0.003: end (last 1,000 rounds) | 0.06 | 0.06 |  |
 | Table A4 note | habits settle early, AI that never learns | 0.05 | 0.05 |  |

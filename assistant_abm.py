@@ -51,8 +51,9 @@ link   D: slope of firms' average habit on their stated culture
 gap    G: spread of firms' average habits over the spread of stated cultures
 corr   correlation between firms' average habits and stated cultures
 pair_gap, within_sd, exit_share, pa_link, cw_link as time series, plus
-share_experienced, exit_novice, exit_experienced over the rounds from
-stat_from to the end (default: the last 1,000 rounds).
+share_experienced, exit_novice, exit_experienced and misfit_ratio (how many
+times as often the worst-fitting 5% leave as people in the middle) over the
+rounds from stat_from to the end (default: the last 1,000 rounds).
 
 With default settings this file gives the same numbers, seed for seed, as the
 version used for the first runs in the paper.
@@ -180,6 +181,7 @@ def run(par: Params):
     stat_from = par.T - 1000 if par.stat_from < 0 else par.stat_from
     exits = np.zeros(3)
     person_rounds = np.zeros(3)
+    top_sum = mid_sum = 0.0             # exit chance of the worst-fitting 5% and of people in the middle
 
     for t in range(par.T):
         if par.switch_to and t == par.switch_at:
@@ -251,6 +253,11 @@ def run(par: Params):
                 mask = human & (origin == o)
                 person_rounds[o] += mask.sum()
                 exits[o] += (leave & mask).sum()
+            d_h = np.abs(e - others)[human]
+            p_h = np.minimum(1.0, par.tau * w / w_people)[human]
+            q45, q55, q95 = np.quantile(d_h, [0.45, 0.55, 0.95])
+            top_sum += p_h[d_h >= q95].mean()
+            mid_sum += p_h[(d_h >= q45) & (d_h <= q55)].mean()
 
         # 3. hiring
         kk, ii = np.nonzero(leave)
@@ -305,4 +312,5 @@ def run(par: Params):
     res["exit_novice"] = float(exits[NOVICE] / person_rounds[NOVICE]) if person_rounds[NOVICE] else float("nan")
     res["exit_experienced"] = (float(exits[EXPERIENCED] / person_rounds[EXPERIENCED])
                                if person_rounds[EXPERIENCED] else float("nan"))
+    res["misfit_ratio"] = float(top_sum / mid_sum) if mid_sum else float("nan")
     return res
