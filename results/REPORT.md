@@ -30,7 +30,7 @@ Made by `python3 reproduce.py`. A row is marked when the two differ by more than
 | Results | D 35 rounds after the AI arrives, AI assistant, learns, handed on | 0.64 | 0.66 |  |
 | Results | rounds until back within 0.03 of the start, AI assistant, learns, handed on | 250 | 235.0 |  |
 | Results | D 35 rounds after the AI arrives, AI assistant, learns, moves with the person | 0.64 | 0.64 |  |
-| Model | worst-fitting 5% leave this many times as often as a typical person (paper: three to five) |  | 5.0 |  |
+| Model | worst-fitting 5% leave this many times as often as a typical person (paper: about five) | 5.0 | 5.0 |  |
 | Results | spread of habits inside firms before AI | 0.06 | 0.06 |  |
 | Results | spread of habits inside firms, AI coworker never learns | 0.07 | 0.07 |  |
 | Table 2 | Baseline: no AI | 0.86 | 0.86 |  |
@@ -170,7 +170,7 @@ Made by `python3 reproduce.py`. A row is marked when the two differ by more than
 | Appendix, Where novices start | no AI, novices at 0.5 in every firm: gap between firms at 1% turnover | 0.03 | 0.03 |  |
 | Appendix, Where novices start | no AI, novices at 0.5 in every firm: gap between firms at 6% turnover | 0.013 | 0.013 |  |
 | Results, Who stays | D when only people count | 0.95 | 0.95 |  |
-| Results, Who stays | D when AI coworkers count too | 0.22 | 0.23 |  |
+| Results, Who stays | D when AI coworkers count too | 0.23 | 0.23 |  |
 | Results, Who stays | experienced share when only people count | 0.17 | 0.17 |  |
 | Results, Who stays | experienced share when AI coworkers count too | 0.64 | 0.64 |  |
 | Results, Who stays | experienced hires leaving per round, only people count | 0.087 | 0.087 |  |

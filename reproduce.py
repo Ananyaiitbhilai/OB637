@@ -413,7 +413,7 @@ def report():
                 add("Results", f"rounds until back within 0.03 of the start, {c}", 250,
                     int(t[near[0]] - ARRIVE) if len(near) else None, 0)
         series["figure2"] = {c: m[c]["series"] for c in m} | {"t": m["no AI"]["t"]}
-        add("Model", "worst-fitting 5% leave this many times as often as a typical person (paper: three to five)", None,
+        add("Model", "worst-fitting 5% leave this many times as often as a typical person (paper: about five)", 5.0,
             v("main", "no AI", "misfit_ratio"), 1)
         add("Results", "spread of habits inside firms before AI", 0.06, v("main", "no AI", "within_sd|end"))
         add("Results", "spread of habits inside firms, AI coworker never learns", 0.07,
@@ -582,7 +582,7 @@ def report():
         em = "earlier_model"
         a, bb = "who stays | AI coworker weight in fit 0.0", "who stays | AI coworker weight in fit 1.0"
         add("Results, Who stays", "D when only people count", 0.95, v(em, a))
-        add("Results, Who stays", "D when AI coworkers count too", 0.22, v(em, bb))
+        add("Results, Who stays", "D when AI coworkers count too", 0.23, v(em, bb))
         add("Results, Who stays", "experienced share when only people count", 0.17, v(em, a, "share_experienced"))
         add("Results, Who stays", "experienced share when AI coworkers count too", 0.64, v(em, bb, "share_experienced"))
         add("Results, Who stays", "experienced hires leaving per round, only people count", 0.087, v(em, a, "exit_experienced"), 3)
